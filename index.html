@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="또또 비서실">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="description" content="또또 비서실 — 5개 파트 오피스 대시보드 (2026-11-29 스냅샷)">
+<title>또또 비서실 · Daniel Office</title>
+<style>
+  :root{
+    --bg:#F7F4EE;
+    --card:#FFFFFF;
+    --ink:#1F1B16;
+    --ink2:#4A423A;
+    --muted:#8C8477;
+    --soft:#A79E90;
+    --line:#EFE7D8;
+    --line2:#EBE1CF;
+    --amber:#B0803A;
+    --yellow:#FFD43B;
+    --red:#E5484D;
+    --teal:#22A06B;
+    --indigo:#5A63B8;
+    --shadow:0 16px 30px -26px rgba(120,90,40,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+    line-height:1.5;
+  }
+  button{font:inherit;color:inherit}
+  .app{max-width:460px;margin:0 auto;padding:18px 16px 34px}
+
+  /* ── header ───────────────────────────── */
+  .top{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
+  .badge{
+    width:52px;height:52px;border-radius:16px;flex:0 0 auto;
+    background:linear-gradient(160deg,#FFE873 0%,#FFC61A 100%);
+    display:grid;place-items:center;
+    color:#4A3200;font-size:27px;font-weight:800;letter-spacing:-1px;
+    padding-bottom:2px;
+    box-shadow:0 8px 16px -10px rgba(180,130,0,.85), inset 0 -2px 0 rgba(120,80,0,.10), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .htext{flex:1 1 auto;min-width:0}
+  .htext h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.15;white-space:nowrap}
+  .htext p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .snapshot{
+    margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    background:#FFFDF8;border:1px solid var(--line2);border-radius:999px;
+    padding:8px 11px;font-size:10px;font-weight:800;letter-spacing:.13em;color:#7C7365;
+    white-space:nowrap;
+  }
+  .snapshot i{width:6px;height:6px;border-radius:50%;background:#D9B570;display:block}
+
+  /* ── tabs ─────────────────────────────── */
+  .tabs{
+    display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:1px solid var(--line2);background:#FFFDF9;
+    border-radius:999px;padding:9px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);
+    box-shadow:0 6px 12px -10px rgba(90,70,40,.7);
+    cursor:pointer;white-space:nowrap;
+    transition:background .18s,color .18s,border-color .18s,transform .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab:active{transform:scale(.96)}
+  .tab[aria-selected="true"]{background:#241E1A;border-color:#241E1A;color:#fff;box-shadow:0 10px 18px -12px rgba(0,0,0,.8)}
+
+  /* ── views ────────────────────────────── */
+  .view{display:none}
+  .view.active{display:block;animation:fade .26s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 4px 12px}
+  .vhead h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px}
+  .vhead p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .vcount{font-size:11.5px;font-weight:700;color:#9C9283;white-space:nowrap}
+
+  /* ── hero ─────────────────────────────── */
+  .hero{
+    position:relative;overflow:hidden;
+    border:1px solid var(--line);border-radius:26px;
+    padding:22px 20px 20px;margin-bottom:14px;
+    background:
+      radial-gradient(115% 85% at 100% 0%, #FBEBC6 0%, rgba(251,235,198,0) 58%),
+      linear-gradient(180deg,#FFFDF8 0%,#F5F0E4 100%);
+    box-shadow:var(--shadow);
+  }
+  .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:11px;
+    font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--amber)}
+  .eyebrow:before{content:"";width:18px;height:2px;border-radius:2px;background:#D8B173}
+  .hero h2{margin:0 0 9px;font-size:25px;line-height:1.36;font-weight:800;letter-spacing:-.7px}
+  .hero h2 em{
+    font-style:normal;
+    background:linear-gradient(180deg,transparent 56%,#FBE08A 56%,#FBE08A 92%,transparent 92%);
+    padding:0 3px;
+  }
+  .hero .lead{margin:0 0 15px;font-size:13px;color:#6E6559}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .mchip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#FFFDFA;border:1px solid var(--line2);border-radius:999px;
+    padding:7px 12px;font-size:11.5px;font-weight:700;color:var(--ink2);
+  }
+  .mchip i{width:6px;height:6px;border-radius:50%;display:block;flex:0 0 auto}
+
+  /* ── map ──────────────────────────────── */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:24px;
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .maphead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 12px}
+  .maphead b{font-size:10px;font-weight:800;letter-spacing:.16em;color:#8A8175}
+  .maphead span{font-size:11.5px;color:var(--soft)}
+  .mapwrap{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#F5F1E8}
+  .mapwrap img{display:block;width:100%;height:100%;object-fit:cover}
+  .pin{
+    position:absolute;transform:translate(-50%,-50%);
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border:1px solid rgba(70,52,24,.09);border-radius:999px;
+    padding:6px 11px;font-size:11.5px;font-weight:800;color:#3A332B;white-space:nowrap;
+    box-shadow:0 10px 18px -10px rgba(80,60,30,.75), 0 1px 0 rgba(255,255,255,.9) inset;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .pin:active{transform:translate(-50%,-50%) scale(.93)}
+  .pin .alert{
+    position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;
+    background:var(--red);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.18);
+  }
+  .pin.done .alert{display:none}
+
+  /* ── section head ─────────────────────── */
+  .shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 4px 11px}
+  .shead h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .shead h3 b{color:#B4A995;font-weight:800;margin-left:4px}
+  .shead span{font-size:11.5px;color:var(--soft)}
+
+  /* ── tasks ────────────────────────────── */
+  .list{display:flex;flex-direction:column;gap:9px}
+  .task{
+    display:flex;align-items:flex-start;gap:11px;
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    padding:13px 14px;box-shadow:0 12px 22px -22px rgba(120,90,40,.8);
+    transition:background .18s,border-color .18s;
+  }
+  .task.d1{background:linear-gradient(180deg,#FFFCF2,#FFF7E4);border-color:#F2DFB4}
+  .check{
+    flex:0 0 auto;width:21px;height:21px;margin-top:1px;border-radius:50%;
+    border:1.6px solid #DCD2C0;background:#FFFDF9;padding:0;
+    display:grid;place-items:center;cursor:pointer;
+    transition:background .16s,border-color .16s,transform .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .check:active{transform:scale(.9)}
+  .check:after{
+    content:"";width:9px;height:5px;margin-top:-2px;
+    border-left:2px solid #fff;border-bottom:2px solid #fff;
+    transform:rotate(-45deg);opacity:0;transition:opacity .14s;
+  }
+  .task.done .check{background:var(--teal);border-color:var(--teal)}
+  .task.done .check:after{opacity:1}
+  .body{flex:1 1 auto;min-width:0}
+  .body[data-goto]{cursor:pointer}
+  .ttl{margin:0;font-size:13px;font-weight:700;color:var(--ink);line-height:1.45;letter-spacing:-.15px}
+  .sub{margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .sub b{color:#6B6155;font-weight:700}
+  .task.done .ttl{color:#9C9283;text-decoration:line-through;text-decoration-color:#CDc3b1;text-decoration-thickness:1px}
+  .task.done .sub{color:#B3AA9B}
+  .tag{
+    flex:0 0 auto;align-self:flex-start;margin-left:2px;
+    font-size:10px;font-weight:800;letter-spacing:-.1px;
+    padding:3px 7px;border-radius:8px;white-space:nowrap;
+  }
+  .tag.done{background:#E7F5EE;color:#1F7D5C}
+  .tag.wait{background:#FFF3DC;color:#A6761E}
+  .tag.soon{background:#EDEFFA;color:var(--indigo)}
+  .tag.red{background:#FDECEC;color:#C1353A}
+  .tag.mute{background:#F3EFE7;color:#8A8175}
+
+  /* ── stats ────────────────────────────── */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 10px 20px -22px rgba(120,90,40,.8)}
+  .stat b{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+  .stat span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  .stat.gold b{color:#B0803A}
+
+  /* ── note card ────────────────────────── */
+  .note{
+    background:linear-gradient(180deg,#FFFDF7,#FBF6EA);
+    border:1px solid var(--line2);border-radius:18px;padding:14px 15px;margin-top:10px;
+  }
+  .note h4{margin:0 0 7px;font-size:12px;font-weight:800;color:var(--amber);letter-spacing:.02em}
+  .note ul{margin:0;padding-left:16px}
+  .note li{font-size:11.8px;color:#6B6155;line-height:1.75}
+  .note li b{color:var(--ink2)}
+
+  /* ── footer ───────────────────────────── */
+  .foot{
+    margin-top:26px;padding-top:14px;border-top:1px dashed #E4DAC8;
+    display:flex;flex-direction:column;gap:4px;
+    font-size:10.5px;color:#AFA697;letter-spacing:.02em;text-align:center;
+  }
+
+  /* ── bottom sheet ─────────────────────── */
+  .sheet-bg{
+    position:fixed;inset:0;z-index:40;background:rgba(38,30,20,.34);
+    opacity:0;pointer-events:none;transition:opacity .22s ease;
+  }
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;
+    max-width:460px;margin:0 auto;max-height:84vh;overflow-y:auto;
+    background:#FDFBF6;border-radius:26px 26px 0 0;
+    padding:10px 18px calc(26px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 40px -20px rgba(60,45,25,.45);
+    transform:translateY(104%);transition:transform .3s cubic-bezier(.22,.82,.3,1);
+  }
+  body.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
+  body.sheet-open .sheet{transform:translateY(0)}
+  .grab{width:38px;height:4px;border-radius:2px;background:#E2D8C7;margin:0 auto 14px}
+  .sheet h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.4px}
+  .sheet .ssub{margin:2px 0 14px;font-size:11.5px;color:var(--muted)}
+  .wx{
+    display:flex;align-items:center;gap:14px;
+    background:linear-gradient(160deg,#FFF8E3,#FFFDF8);
+    border:1px solid #F1E2BF;border-radius:20px;padding:16px;margin-bottom:10px;
+  }
+  .wx .sun{font-size:34px;line-height:1}
+  .wx .t{font-size:21px;font-weight:800;letter-spacing:-.6px}
+  .wx .d{font-size:11.5px;color:#7C7365;margin-top:2px}
+  .wx .d strong{color:var(--ink2)}
+  .mrow{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px dashed #EAE0CE;font-size:12.5px}
+  .mrow:last-of-type{border-bottom:0}
+  .mrow span{color:var(--muted)}
+  .mrow b{font-weight:700;color:var(--ink2)}
+  .btn{
+    display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:16px;
+    background:#241E1A;color:#fff;font-size:13px;font-weight:800;cursor:pointer;
+  }
+  .btn:active{opacity:.9}
+
+  @media (max-width:380px){
+    .pin{font-size:10.5px;padding:5px 9px;gap:4px}
+    .hero h2{font-size:22.5px}
+    .htext h1{font-size:20px}
+    .badge{width:46px;height:46px;border-radius:14px;font-size:24px}
+    .snapshot{font-size:9px;padding:7px 9px}
+    .tab{font-size:12px;padding:8px 11px}
+  }
+  @media (max-width:340px){
+    .htext h1{font-size:18px}
+    .snapshot{font-size:8.5px;padding:6px 7px;letter-spacing:.08em}
+    .pin{font-size:10px;padding:5px 8px}
+    .hero h2{font-size:21px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<noscript><style>.view{display:block!important}</style></noscript>
+
+<div class="app">
+  <header class="top">
+    <div class="badge" aria-hidden="true">ㄷ</div>
+    <div class="htext">
+      <h1>Daniel Office</h1>
+      <p>또또 본부 · 5개 파트 가동 중</p>
+    </div>
+    <div class="snapshot"><i></i>SNAPSHOT · 11.29</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="파트 선택">
+    <button class="tab" role="tab" id="tab-office" aria-controls="view-office" aria-selected="true" data-view="office">🏢 오피스</button>
+    <button class="tab" role="tab" id="tab-market" aria-controls="view-market" aria-selected="false" data-view="market">🍊 또또마켓</button>
+    <button class="tab" role="tab" id="tab-threads" aria-controls="view-threads" aria-selected="false" data-view="threads">🧵 스레드·제휴</button>
+    <button class="tab" role="tab" id="tab-subs" aria-controls="view-subs" aria-selected="false" data-view="subs">💳 구독·메일</button>
+    <button class="tab" role="tab" id="tab-repair" aria-controls="view-repair" aria-selected="false" data-view="repair">🔧 수리·본업</button>
+  </nav>
+
+  <main>
+    <!-- ══════════ 오피스 ══════════ -->
+    <section class="view active" id="view-office" role="tabpanel" aria-labelledby="tab-office">
+      <div class="hero">
+        <div class="eyebrow">WORKSPACE</div>
+        <h2>사장님, 오늘 챙길 <em>5개 파트</em>가 준비돼 있어요</h2>
+        <p class="lead">지도 위 핀을 누르면 그 자리의 파트가 바로 열려요.</p>
+        <div class="chips">
+          <span class="mchip"><i style="background:#22A06B"></i>가동 5파트</span>
+          <span class="mchip"><i style="background:#E5484D"></i>마감 임박 2건</span>
+          <span class="mchip"><i style="background:#E5484D"></i>D-1 ChatGPT Plus</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="maphead"><b>OFFICE MAP · 5 ROOMS</b><span>핀을 눌러 이동</span></div>
+        <div class="mapwrap">
+          <img src="room.jpg" alt="또또 비서실 3D 아이소메트릭 일러스트 — 책상에 앉은 노란색 ㄷ 캐릭터, 과일 선반, 수리 워크벤치">
+          <button class="pin" data-target="market" data-part="market" style="left:21%;top:14%" aria-label="또또마켓 열기">🍊 또또마켓<i class="alert"></i></button>
+          <button class="pin" data-target="threads" data-part="threads" style="left:48%;top:30%" aria-label="스레드·제휴 열기">🧵 스레드·제휴<i class="alert"></i></button>
+          <button class="pin" data-target="subs" data-part="subs" style="left:73%;top:17%" aria-label="구독·메일 열기">💳 구독·메일<i class="alert"></i></button>
+          <button class="pin" data-target="repair" data-part="repair" style="left:76%;top:67%" aria-label="수리·본업 열기">🔧 수리·본업<i class="alert"></i></button>
+          <button class="pin" data-target="memo" data-part="memo" style="left:20%;top:57%" aria-label="오늘 메모 열기">📝 오늘 메모<i class="alert"></i></button>
+        </div>
+      </div>
+
+      <div class="shead">
+        <h3>이번 주 마감 <b id="dlLeft">6</b></h3>
+        <span>11.29 기준</span>
+      </div>
+      <div class="list">
+        <article class="task d1" data-id="sb1">
+          <button class="check" aria-pressed="false" aria-label="ChatGPT Plus 갱신 결정 완료 체크"></button>
+          <div class="body" data-goto="subs">
+            <p class="ttl">ChatGPT Plus 월 29,000원 자동 갱신</p>
+            <p class="sub">11/30(월) · 토스 결제 수단 · <b>유지/해지 결정 필요</b></p>
+          </div>
+          <span class="tag red">D-1</span>
+        </article>
+        <article class="task" data-id="mk4">
+          <button class="check" aria-pressed="false" aria-label="고객 B 송장 입력 체크"></button>
+          <div class="body" data-goto="market">
+            <p class="ttl">고객 B 송장 입력</p>
+            <p class="sub">주문 1건 · 발주 접수, 송장 대기</p>
+          </div>
+          <span class="tag wait">송장</span>
+        </article>
+        <article class="task" data-id="sb2">
+          <button class="check" aria-pressed="false" aria-label="CapCut 인상 확인 체크"></button>
+          <div class="body" data-goto="subs">
+            <p class="ttl">CapCut 요금 인상 확인 → 취소</p>
+            <p class="sub">12/03 확인 · <b>12/07 취소 예정</b></p>
+          </div>
+          <span class="tag soon">12/03</span>
+        </article>
+        <article class="task" data-id="pol2">
+          <button class="check" aria-pressed="false" aria-label="토스쇼핑 셀러 페널티 개편 대응 체크"></button>
+          <div class="body" data-goto="market">
+            <p class="ttl">토스쇼핑 셀러 페널티 개편 시행</p>
+            <p class="sub">12/07 시행 · 운영정책 변경분 확인</p>
+          </div>
+          <span class="tag soon">12/07</span>
+        </article>
+        <article class="task" data-id="sb4">
+          <button class="check" aria-pressed="false" aria-label="보안메일 열람 체크"></button>
+          <div class="body" data-goto="subs">
+            <p class="ttl">보안메일 2건 미열람</p>
+            <p class="sub">2건 · 발신 내용 확인 필요</p>
+          </div>
+          <span class="tag wait">열람</span>
+        </article>
+        <article class="task" data-id="sb3">
+          <button class="check" aria-pressed="false" aria-label="네이버페이 고객확인제도 재이행 체크"></button>
+          <div class="body" data-goto="subs">
+            <p class="ttl">네이버페이 고객확인제도 재이행</p>
+            <p class="sub">본인확인 후 재등록</p>
+          </div>
+          <span class="tag wait">인증</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════ 또또마켓 ══════════ -->
+    <section class="view" id="view-market" role="tabpanel" aria-labelledby="tab-market">
+      <div class="vhead">
+        <div>
+          <h2>🍊 또또마켓</h2>
+          <p>시세 · 주문 · 배송</p>
+        </div>
+        <span class="vcount" data-count="market">남은 3</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>5,550</b><span>오늘 시세 반영</span></div>
+        <div class="stat gold"><b>2</b><span>월동무 신규</span></div>
+        <div class="stat"><b>5</b><span>황금향 리뷰</span></div>
+      </div>
+
+      <div class="list">
+        <article class="task" data-id="mk1" data-done>
+          <button class="check" aria-pressed="true" aria-label="시세 반영 완료 체크"></button>
+          <div class="body">
+            <p class="ttl">오늘 시세 5,550건 반영</p>
+            <p class="sub">몬딱제주 1,016 + 어드민플러스 4,534 · 전날 행 숨김 완료</p>
+          </div>
+          <span class="tag done">완료</span>
+        </article>
+        <article class="task" data-id="mk2" data-done>
+          <button class="check" aria-pressed="true" aria-label="월동무 등록 완료 체크"></button>
+          <div class="body">
+            <p class="ttl">제주 월동무 2건 신규 등록</p>
+            <p class="sub">품목 등록 완료 · 상세페이지 문구는 '맛 없으면 100% 환불' 상단 배너 기준</p>
+          </div>
+          <span class="tag done">완료</span>
+        </article>
+        <article class="task" data-id="mk3" data-done>
+          <button class="check" aria-pressed="true" aria-label="고객 A 배송 완료 체크"></button>
+          <div class="body">
+            <p class="ttl">고객 A 주문 배송 완료 처리</p>
+            <p class="sub">주문 1건 · 배송중 → 완료</p>
+          </div>
+          <span class="tag done">완료</span>
+        </article>
+        <article class="task" data-id="mk4">
+          <button class="check" aria-pressed="false" aria-label="고객 B 송장 입력 체크"></button>
+          <div class="body">
+            <p class="ttl">고객 B 송장 입력</p>
+            <p class="sub">주문 1건 · 발주 접수 상태, 송장번호 입력 대기</p>
+          </div>
+          <span class="tag wait">대기</span>
+        </article>
+        <article class="task" data-id="mk5">
+          <button class="check" aria-pressed="false" aria-label="황금향 리뷰 확인 체크"></button>
+          <div class="body">
+            <p class="ttl">11/26 황금향 5건 리뷰 확인</p>
+            <p class="sub">리뷰확인 목록에 올라온 5건 · 답변·노출 상태 점검</p>
+          </div>
+          <span class="tag wait">확인</span>
+        </article>
+        <article class="task" data-id="mk6">
+          <button class="check" aria-pressed="false" aria-label="팔릴 상품 TOP 3 브리핑 준비 체크"></button>
+          <div class="body">
+            <p class="ttl">시세 × 데이터랩 '팔릴 상품 TOP 3' 브리핑</p>
+            <p class="sub">내일(11/30)부터 가동 · 첫 브리핑 발송 준비</p>
+          </div>
+          <span class="tag soon">예정</span>
+        </article>
+      </div>
+
+      <div class="note">
+        <h4>플랫폼 정책</h4>
+        <article class="task" data-id="pol1" style="background:transparent;border:0;padding:6px 0;box-shadow:none">
+          <button class="check" aria-pressed="false" aria-label="쿠팡 주문이행 기준 체크"></button>
+          <div class="body">
+            <p class="ttl">쿠팡 주문이행 경고 기준 강화</p>
+            <p class="sub">14일 90점 미만 시 경고 · 11/26 시행</p>
+          </div>
+          <span class="tag mute">쿠팡</span>
+        </article>
+        <article class="task" data-id="pol2" style="background:transparent;border:0;padding:6px 0;box-shadow:none">
+          <button class="check" aria-pressed="false" aria-label="토스쇼핑 페널티 개편 체크"></button>
+          <div class="body">
+            <p class="ttl">토스쇼핑 셀러 페널티 개편</p>
+            <p class="sub">12/07 시행 · 운영정책 변경분 확인</p>
+          </div>
+          <span class="tag mute">토스</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════ 스레드·제휴 ══════════ -->
+    <section class="view" id="view-threads" role="tabpanel" aria-labelledby="tab-threads">
+      <div class="vhead">
+        <div>
+          <h2>🧵 스레드·제휴</h2>
+          <p>스레드 · 반말 후킹 글</p>
+        </div>
+        <span class="vcount" data-count="threads">남은 3</span>
+      </div>
+
+      <div class="list">
+        <article class="task" data-id="th1">
+          <button class="check" aria-pressed="false" aria-label="에브리빙 미니냉장고 초안 체크"></button>
+          <div class="body">
+            <p class="ttl">에브리빙 미니냉장고 4L 초안</p>
+            <p class="sub">게시용 초안 작성 대기 · 첫 줄 후킹 질문으로</p>
+          </div>
+          <span class="tag wait">초안</span>
+        </article>
+        <article class="task" data-id="th2">
+          <button class="check" aria-pressed="false" aria-label="에브리워터 링크 정리 체크"></button>
+          <div class="body">
+            <p class="ttl">에브리워터 제휴 링크 정리</p>
+            <p class="sub">본문에 후킹, 댓글에 대가성 문구 + 링크</p>
+          </div>
+          <span class="tag wait">링크</span>
+        </article>
+        <article class="task" data-id="th3">
+          <button class="check" aria-pressed="false" aria-label="Open API 신청 체크"></button>
+          <div class="body">
+            <p class="ttl">거래 1건 발생 시 Open API 신청</p>
+            <p class="sub">쉐어링크 크리에이터 연동 · 첫 거래 확인 후 진행</p>
+          </div>
+          <span class="tag soon">조건부</span>
+        </article>
+      </div>
+
+      <div class="note">
+        <h4>글쓰기 규칙</h4>
+        <ul>
+          <li>친구에게 말하듯 <b>반말</b>, 첫 줄은 <b>질문형 후킹</b></li>
+          <li>마지막은 답글을 부르는 질문으로 마무리</li>
+          <li>이모티콘 없이, 제휴 글은 <b>댓글에 대가성 문구와 링크</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 구독·메일 ══════════ -->
+    <section class="view" id="view-subs" role="tabpanel" aria-labelledby="tab-subs">
+      <div class="vhead">
+        <div>
+          <h2>💳 구독·메일</h2>
+          <p>결제 예정 · 보안메일</p>
+        </div>
+        <span class="vcount" data-count="subs">남은 4</span>
+      </div>
+
+      <div class="list">
+        <article class="task d1" data-id="sb1">
+          <button class="check" aria-pressed="false" aria-label="ChatGPT Plus 갱신 결정 체크"></button>
+          <div class="body">
+            <p class="ttl">ChatGPT Plus 월 29,000원 자동 갱신</p>
+            <p class="sub">11/30(월) · 토스 결제 수단 · <b>유지/해지 결정 필요</b></p>
+          </div>
+          <span class="tag red">D-1</span>
+        </article>
+        <article class="task" data-id="sb2">
+          <button class="check" aria-pressed="false" aria-label="CapCut 인상 확인 체크"></button>
+          <div class="body">
+            <p class="ttl">CapCut 요금 인상 확인</p>
+            <p class="sub">12/03 인상 확인 → <b>12/07 취소 예정</b></p>
+          </div>
+          <span class="tag soon">12/03</span>
+        </article>
+        <article class="task" data-id="sb3">
+          <button class="check" aria-pressed="false" aria-label="네이버페이 고객확인 체크"></button>
+          <div class="body">
+            <p class="ttl">네이버페이 고객확인제도 재이행</p>
+            <p class="sub">본인확인 후 재등록 · 미이행 시 결제 제한</p>
+          </div>
+          <span class="tag wait">인증</span>
+        </article>
+        <article class="task" data-id="sb4">
+          <button class="check" aria-pressed="false" aria-label="보안메일 열람 체크"></button>
+          <div class="body">
+            <p class="ttl">보안메일 2건 미열람</p>
+            <p class="sub">보험사 안내 2건 · 발신 내용 확인 필요</p>
+          </div>
+          <span class="tag wait">열람</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════ 수리·본업 ══════════ -->
+    <section class="view" id="view-repair" role="tabpanel" aria-labelledby="tab-repair">
+      <div class="vhead">
+        <div>
+          <h2>🔧 수리·본업</h2>
+          <p>사직동 컴퓨터 수리 · Autodesk 재판매</p>
+        </div>
+        <span class="vcount" data-count="repair">남은 3</span>
+      </div>
+
+      <div class="list">
+        <article class="task" data-id="rp1">
+          <button class="check" aria-pressed="false" aria-label="사직동 수리 건 체크"></button>
+          <div class="body">
+            <p class="ttl">사직동 컴퓨터 수리 진행 건 관리</p>
+            <p class="sub">입고·수리·출고 상태 정리</p>
+          </div>
+          <span class="tag wait">진행</span>
+        </article>
+        <article class="task" data-id="rp2">
+          <button class="check" aria-pressed="false" aria-label="Autodesk 견적 체크"></button>
+          <div class="body">
+            <p class="ttl">Autodesk 재판매 견적·납품</p>
+            <p class="sub">FY27 11월 NCR 가격지 기준으로 견적 산출</p>
+          </div>
+          <span class="tag wait">진행</span>
+        </article>
+        <article class="task" data-id="rp3">
+          <button class="check" aria-pressed="false" aria-label="구글 캘린더 연결 체크"></button>
+          <div class="body">
+            <p class="ttl">구글 캘린더 연결</p>
+            <p class="sub">연결하면 마감·방문 일정이 이 화면에 자동으로 정리돼요</p>
+          </div>
+          <span class="tag soon">제안</span>
+        </article>
+      </div>
+
+      <div class="note">
+        <h4>본업 메모</h4>
+        <ul>
+          <li>수리 문의는 <b>방문·출장</b> 일정이 겹치지 않게 확인</li>
+          <li>Autodesk는 <b>재판매 계약 조건</b>과 납품 기한 우선 확인</li>
+          <li>캘린더 미연결 상태 — 연결 시 마감 알림까지 한곳에서</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>또또 · 2026-11-29 19:02 스냅샷</span>
+    <span>체크 상태는 이 기기에만 저장돼요</span>
+    <span>공개 배포판 · 고객명·송장·주문번호·계정 정보는 익명 처리</span>
+  </footer>
+</div>
+
+<!-- ── 오늘 메모 시트 ── -->
+<div class="sheet-bg" id="sheetBg"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <h3 id="sheetTitle">📝 오늘 메모</h3>
+  <p class="ssub">11.29(일) · 사직동</p>
+
+  <div class="wx">
+    <div class="sun" aria-hidden="true">☀️</div>
+    <div>
+      <div class="t">맑음 · 3° ~ 10°</div>
+      <div class="d">부산 동래구 사직동 · 미세먼지 <strong>좋음</strong></div>
+      <div class="d">내일 <strong>5° ~ 16°</strong></div>
+    </div>
+  </div>
+
+  <div class="mrow"><span>내일 첫 브리핑</span><b>시세 × 데이터랩 TOP 3</b></div>
+  <div class="mrow"><span>발송 예정</span><b>11/30(월) 아침</b></div>
+  <div class="mrow"><span>상품 구성</span><b>첫 브리핑에서 확정</b></div>
+  <div class="mrow"><span>이번 주 마감</span><b id="sheetLeft">6건 남음</b></div>
+
+  <button class="btn" id="sheetClose">오피스로 돌아가기</button>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "ddotto-office-checks-v1";
+  var store = {};
+  try {
+    store = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+  } catch (e) { store = {}; }
+
+  var all = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+
+  /* ── 체크 상태 ── */
+  function paint(id, done) {
+    all('[data-id="' + id + '"]').forEach(function (el) {
+      el.classList.toggle("done", done);
+      var b = el.querySelector(".check");
+      if (b) b.setAttribute("aria-pressed", done ? "true" : "false");
+    });
+  }
+
+  function remaining(scope) {
+    var tasks = all(".task", scope);
+    return tasks.filter(function (t) { return !t.classList.contains("done"); }).length;
+  }
+
+  function update() {
+    // 파트별 남은 개수
+    ["market", "threads", "subs", "repair"].forEach(function (part) {
+      var view = document.getElementById("view-" + part);
+      var out = document.querySelector('[data-count="' + part + '"]');
+      if (!view || !out) return;
+      var left = remaining(view);
+      out.textContent = left > 0 ? "남은 " + left : "완료";
+    });
+    // 오피스 마감 카운트
+    var office = document.getElementById("view-office");
+    var left = remaining(office);
+    var dl = document.getElementById("dlLeft");
+    if (dl) dl.textContent = left;
+    var sl = document.getElementById("sheetLeft");
+    if (sl) sl.textContent = left > 0 ? left + "건 남음" : "모두 체크됨";
+
+    // 핀 알림 점: 파트에 남은 일이 없으면 끔
+    all(".pin").forEach(function (pin) {
+      var part = pin.getAttribute("data-part");
+      var view = part && document.getElementById("view-" + part);
+      if (!view) { pin.classList.remove("done"); return; }
+      pin.classList.toggle("done", remaining(view) === 0);
+    });
+  }
+
+  all(".task").forEach(function (task) {
+    var id = task.getAttribute("data-id");
+    if (!id) return;
+    var initial = (Object.prototype.hasOwnProperty.call(store, id))
+      ? !!store[id]
+      : task.hasAttribute("data-done");
+    task.classList.toggle("done", initial);
+    var box = task.querySelector(".check");
+    if (box) box.setAttribute("aria-pressed", initial ? "true" : "false");
+
+    if (box) {
+      box.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var next = !task.classList.contains("done");
+        paint(id, next);
+        store[id] = next;
+        try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+        update();
+      });
+    }
+  });
+
+  /* ── 탭 / 핀 이동 ── */
+  function setView(name) {
+    all(".view").forEach(function (v) {
+      v.classList.toggle("active", v.id === "view-" + name);
+    });
+    all(".tab").forEach(function (t) {
+      t.setAttribute("aria-selected", t.getAttribute("data-view") === name ? "true" : "false");
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  all(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      setView(tab.getAttribute("data-view"));
+    });
+  });
+
+  all(".pin").forEach(function (pin) {
+    pin.addEventListener("click", function () {
+      var target = pin.getAttribute("data-target");
+      if (target === "memo") { openSheet(); return; }
+      setView(target);
+    });
+  });
+
+  all("[data-goto]").forEach(function (body) {
+    body.addEventListener("click", function () {
+      var target = body.getAttribute("data-goto");
+      if (target) setView(target);
+    });
+  });
+
+  /* ── 메모 시트 ── */
+  var sheet = document.getElementById("sheet");
+  var sheetBg = document.getElementById("sheetBg");
+  var sheetClose = document.getElementById("sheetClose");
+
+  function openSheet() {
+    document.body.classList.add("sheet-open");
+    sheet.setAttribute("aria-hidden", "false");
+    if (sheetClose) sheetClose.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    document.body.classList.remove("sheet-open");
+    sheet.setAttribute("aria-hidden", "true");
+  }
+  if (sheetBg) sheetBg.addEventListener("click", closeSheet);
+  if (sheetClose) sheetClose.addEventListener("click", function () { closeSheet(); setView("office"); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSheet();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
