@@ -767,6 +767,13 @@
   });
 
   update();
+
+  /* ── PWA: 홈 화면 추가(standalone) 대응 ── */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 })();
 </script>
 </body>
