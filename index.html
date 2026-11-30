@@ -719,7 +719,7 @@
   }
 
   function remaining(scope) {
-    var tasks = all(".task", scope);
+    var tasks = all(".task", scope).filter(function (t) { return !t.closest(".note"); });
     return tasks.filter(function (t) { return !t.classList.contains("done"); }).length;
   }
 
