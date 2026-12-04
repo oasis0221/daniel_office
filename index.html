@@ -122,6 +122,30 @@
   }
   .mchip i{width:6px;height:6px;border-radius:50%;display:block;flex:0 0 auto}
 
+  /* ── quick links ──────────────────────── */
+  .qhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 6px 9px}
+  .qhead b{font-size:10px;font-weight:800;letter-spacing:.16em;color:#8A8175}
+  .qhead span{font-size:10.5px;color:#AFA697}
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+  .qlink{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    background:linear-gradient(180deg,#FFFDF8 0%,#FBF5E8 100%);
+    border:1px solid var(--line2);border-radius:20px;
+    padding:14px 6px 13px;text-decoration:none;color:var(--ink2);
+    box-shadow:0 12px 22px -24px rgba(120,90,40,.85);
+    transition:transform .14s ease,border-color .16s ease,box-shadow .16s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .qlink:active{transform:scale(.96)}
+  .qlink .qi{
+    width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+    background:#F5EBD6;color:#A9782F;border:1px solid rgba(176,128,58,.18);
+  }
+  .qlink:nth-child(2) .qi{background:#E9F3EC;color:#2E7D5B;border-color:rgba(34,160,107,.2)}
+  .qlink:nth-child(3) .qi{background:#ECEEF9;color:#5A63B8;border-color:rgba(90,99,184,.2)}
+  .qlink .qi svg{width:20px;height:20px;display:block}
+  .qlink .ql{font-size:11.5px;font-weight:800;letter-spacing:-.1px;color:#4A423A;white-space:nowrap}
+
   /* ── map ──────────────────────────────── */
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:24px;
@@ -342,6 +366,22 @@
           <span class="mchip"><i style="background:#E5484D"></i>계약 동의 1건</span>
           <span class="mchip"><i style="background:#5A63B8"></i>☀ 8°~16° · 강수 0%</span>
         </div>
+      </div>
+
+      <div class="qhead"><b>도매처 바로가기</b><span>새 탭에서 열려요</span></div>
+      <div class="quick">
+        <a class="qlink" href="https://monttakjeju.com/admin/partner-price-history" target="_blank" rel="noopener noreferrer" aria-label="도매처 A 새 탭에서 열기">
+          <span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 9 11l4 4 7.5-7.5"/><path d="M15 7.5h5.5V13"/><path d="M3 21h18"/></svg></span>
+          <span class="ql">도매처 A</span>
+        </a>
+        <a class="qlink" href="https://mp3462.adminplus.co.kr/partner-app/#/product" target="_blank" rel="noopener noreferrer" aria-label="도매처 B 새 탭에서 열기">
+          <span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg></span>
+          <span class="ql">도매처 B</span>
+        </a>
+        <a class="qlink" href="https://pbfcompany.adminplus.co.kr/partner-app/#/product" target="_blank" rel="noopener noreferrer" aria-label="도매처 C 새 탭에서 열기">
+          <span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>
+          <span class="ql">도매처 C</span>
+        </a>
       </div>
 
       <div class="card">
