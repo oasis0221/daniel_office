@@ -1,5 +1,5 @@
 /* 또또 비서실 — 오프라인/설치형 PWA 서비스 워커 (network-first) */
-var CACHE = "ddotto-office-v9";
+var CACHE = "ddotto-office-v10";
 var ASSETS = ["./", "index.html", "manifest.json", "room.jpg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
